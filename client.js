@@ -27,6 +27,7 @@ window.__ModuleLoader__.load({
       'actions.removing': '移除中…',
       'opacity.label': '不透明度',
       'opacity.aria': '背景不透明度',
+      'opacity.input.aria': '背景不透明度，输入 0 到 100 的整数',
       'error.unsupportedFormat': '不支持的图片格式，仅支持 PNG、JPEG、WebP',
       'error.tooLarge': '图片超过 20 MB 上限',
       'error.forbidden': '当前账号没有修改权限',
@@ -44,6 +45,7 @@ window.__ModuleLoader__.load({
       'actions.removing': 'Removing…',
       'opacity.label': 'Opacity',
       'opacity.aria': 'Background opacity',
+      'opacity.input.aria': 'Background opacity, enter a whole number from 0 to 100',
       'error.unsupportedFormat': 'Unsupported image format. Only PNG, JPEG and WebP are supported',
       'error.tooLarge': 'The image is larger than the 20 MB limit',
       'error.forbidden': 'This account cannot change the wallpaper',
@@ -118,14 +120,36 @@ html[data-dsh-plugin-wallpaper] #root {
   font-size: 12px;
   line-height: 18px;
 }
-.dsh-plugin-wallpaper-value {
+.dsh-plugin-wallpaper-opacity-input {
   flex: none;
-  min-width: 36px;
-  text-align: right;
+  box-sizing: border-box;
+  width: 44px;
+  height: 26px;
+  padding: 0 6px;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
   color: var(--dsw-alias-label-secondary);
+  font: inherit;
   font-size: 12px;
   line-height: 18px;
   font-variant-numeric: tabular-nums;
+  text-align: center;
+  appearance: none;
+}
+.dsh-plugin-wallpaper-opacity-input:focus {
+  outline: none;
+  border-color: var(--dsw-alias-state-business-primary);
+  color: var(--dsw-alias-label-primary);
+}
+.dsh-plugin-wallpaper-opacity-input:disabled {
+  opacity: .5;
+  cursor: default;
+}
+@media (hover: hover) {
+  .dsh-plugin-wallpaper-opacity-input:hover:not(:focus):not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
 }
 .dsh-plugin-wallpaper-slider {
   flex: 1 1 auto;
@@ -250,6 +274,11 @@ html[data-dsh-plugin-wallpaper] #root {
 
     function normalizeOpacity(value) {
       return Number.isInteger(value) && value >= 0 && value <= 100 ? value : null;
+    }
+
+    function parseOpacityDraft(raw) {
+      if (typeof raw !== 'string' || !/^[0-9]{1,3}$/.test(raw)) return null;
+      return Math.min(100, Number(raw));
     }
 
     function normalizeImage(raw) {
@@ -625,7 +654,23 @@ html[data-dsh-plugin-wallpaper] #root {
     function WallpaperRow({ t }) {
       const snapshot = useSnapshot();
       const inputRef = React.useRef(null);
+      const [opacityDraft, setOpacityDraft] = React.useState(null);
       const tr = (key) => copy(t, key);
+
+      React.useEffect(() => {
+        if (snapshot.status !== 'ready' || snapshot.image === null || snapshot.pending !== null) {
+          setOpacityDraft(null);
+        }
+      }, [snapshot.status, snapshot.image, snapshot.pending]);
+
+      const commitOpacityDraft = () => {
+        if (opacityDraft === null) return;
+        const next = parseOpacityDraft(opacityDraft);
+        setOpacityDraft(null);
+        if (next === null || currentRuntime === null) return;
+        currentRuntime.previewOpacity(next);
+        currentRuntime.commitOpacity();
+      };
 
       const title = h('div', { className: 'dsh-plugin-wallpaper-title' }, tr('title'));
       const description = h('div', { className: 'dsh-plugin-wallpaper-desc' }, tr('description'));
@@ -726,7 +771,34 @@ html[data-dsh-plugin-wallpaper] #root {
               if (currentRuntime !== null) currentRuntime.commitOpacity();
             },
           }),
-          h('span', { className: 'dsh-plugin-wallpaper-value', 'aria-hidden': 'true' }, `${snapshot.opacity}%`),
+          h('input', {
+            type: 'text',
+            inputMode: 'numeric',
+            autoComplete: 'off',
+            spellCheck: false,
+            className: 'dsh-plugin-wallpaper-opacity-input',
+            value: opacityDraft === null ? String(snapshot.opacity) : opacityDraft,
+            disabled: snapshot.pending !== null,
+            'aria-label': tr('opacity.input.aria'),
+            onChange: (event) => {
+              setOpacityDraft(event.target.value);
+            },
+            onKeyDown: (event) => {
+              if (event.nativeEvent !== undefined && event.nativeEvent.isComposing) return;
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                event.stopPropagation();
+                commitOpacityDraft();
+              } else if (event.key === 'Escape' && opacityDraft !== null) {
+                event.preventDefault();
+                event.stopPropagation();
+                setOpacityDraft(null);
+              }
+            },
+            onBlur: () => {
+              commitOpacityDraft();
+            },
+          }),
         );
       }
 
