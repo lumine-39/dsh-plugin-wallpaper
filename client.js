@@ -780,10 +780,10 @@ html[data-dsh-plugin-wallpaper] #root {
         };
       }, 'dsh-plugin-wallpaper: runtime');
 
-      ctx.slots.inject('settings.general.group.display.item', () =>
+      ctx.slots.inject('settings.general.item', () =>
         ctx.slots.register(
           {
-            name: 'settings.general.group.display.item',
+            name: 'settings.general.item',
             id: 'wallpaper',
             order: 40,
             locale: NS,
