@@ -35,6 +35,7 @@
 ## 界面与背景
 
 - 设置项通过 `ctx.slots.register` 注册到 `settings.general.group.display.item`，`id` 为 `wallpaper`，`order` 为 40，沿用 DSH 的行间距、字号、边框和颜色变量；按钮使用 `@deepseek-ai/dsh-client-ui-primitives/client` 的 `Button`。
+- 已设置壁纸时，「更换」使用 `outline` 变体（细边框次要按钮），「移除」保持无边框的 `ghost` 变体但使用危险色文字和危险色悬停背景，与「设置 → 模型」页的编辑/删除按钮保持同一层级；两者同为 `sm` 尺寸，边框不会改变布局。
 - 壁纸地址放在 `<html>` 的自定义属性与 CSS 变量上，激活时给 `<html>` 添加 `data-dsh-plugin-wallpaper`，由样式把 `body` 的背景设为 `center / cover / no-repeat / fixed`，并把 `body`、`#root` 的底色设为透明。关闭或卸载插件时删除属性、样式和 CSS 变量，界面恢复原样。
 - 遮罩通过 `ctx.theme.overrideTokens("dsh-plugin-wallpaper", ...)` 覆盖 `--dsw-alias-bg-base` 与 `--dsw-specific-sidebar-fill`。浅色主题使用 `rgba(255,255,255, 1 - opacity)`，深色主题使用 `rgba(21,21,23, 1 - opacity)`；主题切换时由 DSH 自动选用对应颜色。输入框、卡片等仍使用原有的不透明层级色。
 - 不透明度为 0 时遮罩完全不透明，壁纸不可见；为 100 时遮罩完全透明，壁纸完整显示。默认 30。

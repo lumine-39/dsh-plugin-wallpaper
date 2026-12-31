@@ -198,6 +198,14 @@ html[data-dsh-plugin-wallpaper] #root {
   font-weight: 400;
   line-height: 18px;
 }
+.dsh-plugin-wallpaper-actions .dsh-plugin-wallpaper-remove {
+  color: var(--dsw-alias-state-error-primary);
+}
+@media (hover: hover) {
+  .dsh-plugin-wallpaper-actions .dsh-plugin-wallpaper-remove:hover:not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-hover-danger);
+  }
+}
 .dsh-plugin-wallpaper-file {
   display: none;
 }
@@ -639,7 +647,7 @@ html[data-dsh-plugin-wallpaper] #root {
               {
                 key: 'replace',
                 size: 'sm',
-                variant: 'ghost',
+                variant: 'outline',
                 disabled,
                 onClick: openPicker,
               },
@@ -651,6 +659,7 @@ html[data-dsh-plugin-wallpaper] #root {
                 key: 'remove',
                 size: 'sm',
                 variant: 'ghost',
+                className: 'dsh-plugin-wallpaper-remove',
                 disabled,
                 onClick: () => {
                   if (currentRuntime !== null) void currentRuntime.remove();
