@@ -654,6 +654,8 @@ html[data-dsh-plugin-wallpaper] #root {
     function WallpaperRow({ t }) {
       const snapshot = useSnapshot();
       const inputRef = React.useRef(null);
+      const opacityInputFocusedRef = React.useRef(false);
+      const selectAllOnMouseUpRef = React.useRef(false);
       const [opacityDraft, setOpacityDraft] = React.useState(null);
       const tr = (key) => copy(t, key);
 
@@ -783,6 +785,20 @@ html[data-dsh-plugin-wallpaper] #root {
             onChange: (event) => {
               setOpacityDraft(event.target.value);
             },
+            onFocus: (event) => {
+              opacityInputFocusedRef.current = true;
+              selectAllOnMouseUpRef.current = true;
+              event.currentTarget.select();
+            },
+            onMouseDown: () => {
+              if (opacityInputFocusedRef.current) selectAllOnMouseUpRef.current = false;
+            },
+            onMouseUp: (event) => {
+              if (selectAllOnMouseUpRef.current) {
+                selectAllOnMouseUpRef.current = false;
+                event.preventDefault();
+              }
+            },
             onKeyDown: (event) => {
               if (event.nativeEvent !== undefined && event.nativeEvent.isComposing) return;
               if (event.key === 'Enter') {
@@ -796,6 +812,8 @@ html[data-dsh-plugin-wallpaper] #root {
               }
             },
             onBlur: () => {
+              opacityInputFocusedRef.current = false;
+              selectAllOnMouseUpRef.current = false;
               commitOpacityDraft();
             },
           }),
