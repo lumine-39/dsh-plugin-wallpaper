@@ -724,7 +724,7 @@ html[data-dsh-plugin-wallpaper] #root {
               {
                 key: 'choose',
                 size: 'sm',
-                variant: 'ghost',
+                variant: 'outline',
                 disabled,
                 onClick: openPicker,
               },
