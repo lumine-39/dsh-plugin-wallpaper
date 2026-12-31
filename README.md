@@ -5,7 +5,7 @@
 ## 安装
 
 - 命令行：`dsh plugin add github:lumine-39/dsh-plugin-wallpaper`
-- 界面：插件 → 添加插件 → 选择本地插件目录
+- 界面：插件 → 添加插件 → 在「包名或地址」中输入本机插件目录的绝对路径 → 安装
 
 ## 使用
 
