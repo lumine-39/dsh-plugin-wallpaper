@@ -1,0 +1,46 @@
+{
+  "name": "dsh-plugin-wallpaper",
+  "version": "0.1.0",
+  "description": "用本地图片替换 DeepSeek Harness 界面背景。",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale",
+    "docs",
+    "README.md"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "wallpaper",
+    "background"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lumine-39/dsh-plugin-wallpaper.git"
+  },
+  "homepage": "https://github.com/lumine-39/dsh-plugin-wallpaper#readme",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    },
+    "manifestVersion": 1
+  }
+}
